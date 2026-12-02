@@ -29,38 +29,52 @@ const LinkedInProfile = () => {
         // Fallback to accurate LinkedIn data
         setProfileData({
           name: 'Tarek Roukos',
-          headline: 'Senior Software Engineer',
+          headline: 'Senior Software Engineer, Full-Stack & AI',
           location: 'Beirut, Lebanon',
           profileUrl: profileUrl,
-          summary: 'Software Engineer with over 3 years of experience at SerVme (fully remote), specializing in front-end development using AngularJS and React. Skilled in managing and implementing complex features, debugging, and enhancing performance in large-scale applications.',
+          summary: 'Senior software engineer with 7+ years building hospitality and commerce products: hotel operations, restaurant reservations, social shopping. Angular, React and TypeScript on the front end; C#, Python and Node on the back end. I mentor developers, work directly with clients, and use AI coding tools (Claude Code, Codex, Gemini) every day to ship faster.',
           experience: [
             {
               title: 'Senior Software Engineer',
+              company: 'Growth Technology (Firo)',
+              period: 'Dec 2025 - Present',
+              location: 'Beirut, Lebanon'
+            },
+            {
+              title: 'Senior Web Developer',
               company: 'Born Interactive',
-              period: 'Apr 2025 - Present · 8 mos',
-              location: 'On-site'
-            },
-            {
-              title: 'Software Engineer lvl 2',
-              company: 'serVme',
-              period: 'May 2021 - Jan 2025 · 3 yrs 9 mos',
-              location: 'Lebanon · Remote'
-            },
-            {
-              title: 'Full Stack Engineer',
-              company: 'Lemonade Fashion',
-              period: 'Mar 2021 - Sep 2021 · 7 mos',
-              location: 'Contract'
+              period: '2025',
+              location: 'Beirut, Lebanon'
             },
             {
               title: 'Software Engineer',
-              company: 'CME Offshore sal',
-              period: 'Dec 2019 - Dec 2020 · 1 yr 1 mo',
-              location: 'Lebanon'
+              company: 'SerVme',
+              period: '2021 - 2025',
+              location: 'Lebanon · Remote'
+            },
+            {
+              title: 'Full-Stack Developer',
+              company: 'Lemonade Fashion (now PIPP)',
+              period: '2021 (7 months)',
+              location: 'Contract'
+            },
+            {
+              title: 'Junior Software Engineer',
+              company: 'CME',
+              period: '2019 - 2020',
+              location: 'Beirut, Lebanon'
             }
           ],
-          skills: ['TypeScript', 'React.js', 'JavaScript', 'AngularJS', 'Angular', 'Node.js', 'Leadership', 'Android Development', 'Reactjs', 'Full Stack Development'],
-          portfolioUrl: 'https://portfolio-rouge899.vercel.app'
+          skills: [
+            'Angular', 'React', 'TypeScript', 'JavaScript', 'Micro-frontends',
+            'Three.js', 'Tailwind CSS', 'Material UI', 'AngularJS',
+            'C# / .NET', 'Python', 'Node.js', 'PHP', 'REST', 'GraphQL', 'WebSockets', 'MQTT',
+            'PostgreSQL', 'SQL Server',
+            'LLM Integration', 'AI Agents & Orchestration', 'Workflow Pipelines (DAG)', 'Guardrails', 'MCP', 'RAG', 'AI Coding Tools',
+            'Docker', 'Kubernetes', 'CI/CD', 'Firebase', 'Stripe', 'Electron', 'Linux',
+            'Full Stack Development', 'Android Development', 'Leadership'
+          ],
+          portfolioUrl: 'https://tarek-roukos-portfolio.vercel.app/'
         });
         setLoading(false);
       });

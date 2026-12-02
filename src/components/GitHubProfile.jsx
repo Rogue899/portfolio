@@ -14,7 +14,7 @@ const GitHubProfile = () => {
         setProfileData({
           login: data.login,
           name: data.name || data.login,
-          bio: data.bio || 'Software Developer',
+          bio: data.bio || 'Senior Software Engineer, Full-Stack & AI',
           avatar_url: data.avatar_url,
           followers: data.followers,
           following: data.following,
@@ -34,7 +34,7 @@ const GitHubProfile = () => {
         setProfileData({
           login: username,
           name: 'Tarek Roukos',
-          bio: 'Software Developer',
+          bio: 'Senior Software Engineer, Full-Stack & AI',
           avatar_url: null,
           followers: 0,
           following: 0,
@@ -97,15 +97,16 @@ const GitHubProfile = () => {
         <div className="profile-section">
           <h2>About</h2>
           <p>
-            Software developer with experience in React, JavaScript, TypeScript, and full-stack development.
-            Passionate about building modern web applications and contributing to open-source projects.
+            Senior software engineer with 7+ years building hospitality and commerce products.
+            Angular, React and TypeScript on the front end; C#, Python and Node on the back end,
+            alongside AI agent systems and workflow pipelines.
           </p>
         </div>
 
         <div className="profile-section">
           <h2>Technologies</h2>
           <div className="tech-list">
-            {['React', 'JavaScript', 'TypeScript', 'Node.js', 'C#', 'Angular', 'Git'].map((tech, idx) => (
+            {['Angular', 'React', 'TypeScript', 'JavaScript', 'C# / .NET', 'Python', 'Node.js', 'Docker', 'Kubernetes', 'AI Agents', 'MCP', 'Git'].map((tech, idx) => (
               <span key={idx} className="tech-tag">{tech}</span>
             ))}
           </div>

@@ -369,6 +369,9 @@ const WindowsXPDesktop = () => {
           tictactoe: { x: 20, y: 260 },
           pong: { x: 20, y: 340 },
           browser: { x: 20, y: 420 },
+          arc: { x: 120, y: 100 },
+          'agent-pipeline': { x: 120, y: 180 },
+          'video-pipeline': { x: 120, y: 260 },
           recyclebin: { x: window.innerWidth - 100, y: window.innerHeight - 120 },
           'gift-file': { x: 120, y: 20 }
         };
@@ -431,8 +434,7 @@ const WindowsXPDesktop = () => {
       id: 'frontend', 
       title: 'Frontend Project', 
       description: 'Frontend showcase',
-      url: 'https://frontend-nine-iota-66.vercel.app/',
-      type: 'iframe'
+      type: 'project'
     },
     { 
       id: 'tictactoe', 
@@ -454,6 +456,30 @@ const WindowsXPDesktop = () => {
       description: 'Web browser',
       type: 'browser',
       component: <Browser />
+    },
+    {
+      id: 'arc',
+      title: 'ARC',
+      subtitle: 'Independent, built solo',
+      description: 'An always-on personal AI agent: long-term memory, skills it learns, voice and messaging, scheduled work, and real actions within limits, asking a human before anything risky. Tested end to end on a Shopify store through a Shopify engine I built: the agent publishes products, manages stock and services orders.',
+      type: 'project',
+      defaultPosition: { x: 120, y: 100 }
+    },
+    {
+      id: 'agent-pipeline',
+      title: 'Agent Pipeline Platform',
+      subtitle: 'Independent, built solo',
+      description: 'A team of AI agents (Claude Code, OpenAI Codex, Google Gemini) on my own server that I use to design and run production pipelines: video, game assets, 3D, code. Each pipeline has planned stages, quality gates and a human review before anything ships. Built the guardrails that keep the agents in line (automated checks that block an unsafe action or steer the agent back on course) and a library of reusable skills the agents follow.',
+      type: 'project',
+      defaultPosition: { x: 120, y: 180 }
+    },
+    {
+      id: 'video-pipeline',
+      title: 'Video Production Pipeline',
+      subtitle: 'Independent, built solo',
+      description: "Takes a client's brief to finished short ads, delivered every few days: script and shot planning, generation, editing, automated quality checks, delivery (Google Veo, Blender, ffmpeg).",
+      type: 'project',
+      defaultPosition: { x: 120, y: 260 }
     },
   ];
 
@@ -1151,8 +1177,8 @@ const WindowsXPDesktop = () => {
               data-icon-id={project.id}
               style={{
                 position: 'absolute',
-                left: iconPositions[project.id]?.x || 20,
-                top: iconPositions[project.id]?.y || (100 + (projects.indexOf(project) * 80))
+                left: iconPositions[project.id]?.x ?? project.defaultPosition?.x ?? 20,
+                top: iconPositions[project.id]?.y ?? project.defaultPosition?.y ?? (100 + (projects.indexOf(project) * 80))
               }}
               onMouseDown={(e) => {
                 if (!e.ctrlKey && !e.metaKey) {

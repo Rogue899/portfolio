@@ -40,7 +40,7 @@ export default async function handler(req, res) {
 
     if (req.method === 'POST') {
       try {
-        const { iconPositions, desktopItems } = req.body;
+        const { iconPositions, desktopItems } = req.body || {};
         const data = {
           _id: 'desktop_state',
           iconPositions: iconPositions || {},

@@ -21,6 +21,7 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, token');
+  res.setHeader('Content-Type', 'application/json');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
@@ -38,6 +39,10 @@ export default async function handler(req, res) {
     }
 
     const jwtSecret = process.env.JWT_SECRET;
+    if (!jwtSecret) {
+      console.error('JWT_SECRET is missing from environment variables');
+      return res.status(500).json({ error: 'Server configuration error' });
+    }
     const jwtIssuer = process.env.JWT_ISSUER || 'swiftserve';
     const jwtAudience = process.env.JWT_AUDIENCE || 'swiftserve-users';
     

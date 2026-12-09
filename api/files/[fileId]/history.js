@@ -23,6 +23,9 @@ function verifyToken(req) {
   }
 
   const jwtSecret = process.env.JWT_SECRET;
+  if (!jwtSecret) {
+    throw new Error('JWT_SECRET not configured');
+  }
   const jwtIssuer = process.env.JWT_ISSUER || 'swiftserve';
   const jwtAudience = process.env.JWT_AUDIENCE || 'swiftserve-users';
   
@@ -42,7 +45,8 @@ function verifyToken(req) {
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, token');
+  res.setHeader('Content-Type', 'application/json');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
@@ -56,6 +60,10 @@ export default async function handler(req, res) {
     const decoded = verifyToken(req);
     const userId = decoded.id; // Using 'id' to match your token payload
     const { fileId } = req.query;
+
+    if (!fileId) {
+      return res.status(400).json({ error: 'fileId is required' });
+    }
 
     let db;
     try {
@@ -94,7 +102,12 @@ export default async function handler(req, res) {
       }))
     });
   } catch (error) {
-    if (error.message === 'No token provided' || error.name === 'JsonWebTokenError') {
+    if (
+      error.message === 'No token provided' ||
+      error.message === 'Invalid token type' ||
+      error.name === 'JsonWebTokenError' ||
+      error.name === 'TokenExpiredError'
+    ) {
       return res.status(401).json({ error: 'Unauthorized' });
     }
     console.error('History fetch error:', error);

@@ -38,6 +38,8 @@ const WindowsXPDesktop = () => {
   const dragState = useRef({ isDragging: false, windowId: null, offsetX: 0, offsetY: 0 });
   const iconDragState = useRef({ isDragging: false, iconId: null, offsetX: 0, offsetY: 0, hasMoved: false });
   const selectionState = useRef({ isSelecting: false, startX: 0, startY: 0 });
+  const hasLoadedDesktopRef = useRef(false);
+  const lastSavedDesktopRef = useRef(null);
 
   const openWindow = (id, title, content) => {
     // Special handling for portfolio - open as fullscreen book
@@ -301,10 +303,32 @@ const WindowsXPDesktop = () => {
     document.addEventListener('mouseup', handleMouseUp);
   };
 
+  const getDefaultIconPositions = () => ({
+    portfolio: { x: 20, y: 20 },
+    rickmorty: { x: 20, y: 100 },
+    frontend: { x: 20, y: 180 },
+    tictactoe: { x: 20, y: 260 },
+    pong: { x: 20, y: 340 },
+    browser: { x: 20, y: 420 },
+    arc: { x: 120, y: 100 },
+    'agent-pipeline': { x: 120, y: 180 },
+    'video-pipeline': { x: 120, y: 260 },
+    recyclebin: { x: window.innerWidth - 100, y: window.innerHeight - 120 },
+    'gift-file': { x: 120, y: 20 }
+  });
+
+  const createGiftFileItem = () => ({
+    id: 'gift-file',
+    name: 'gift',
+    type: 'file',
+    x: 120,
+    y: 20
+  });
+
   // Load saved data from backend
   useEffect(() => {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 2000);
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
     
     // Use relative path for Vercel deployment, fallback to localhost for dev
     const apiUrl = import.meta.env.PROD 
@@ -321,70 +345,29 @@ const WindowsXPDesktop = () => {
         return res.json();
       })
       .then(data => {
-        if (data.iconPositions) {
-          setIconPositions(data.iconPositions);
-        }
-        if (data.desktopItems) {
-          // Check if gift file already exists
-          const hasGift = data.desktopItems.some(item => item.id === 'gift-file');
-          if (!hasGift) {
-            // Add gift file if it doesn't exist
-            const giftFile = {
-              id: 'gift-file',
-              name: 'gift',
-              type: 'file',
-              x: 120,
-              y: 20
-            };
-            setDesktopItems([...data.desktopItems, giftFile]);
-            setIconPositions(prev => ({
-              ...prev,
-              'gift-file': { x: 120, y: 20 }
-            }));
-          } else {
-            setDesktopItems(data.desktopItems);
-          }
-        } else {
-          // No desktop items, add gift file
-          const giftFile = {
-            id: 'gift-file',
-            name: 'gift',
-            type: 'file',
-            x: 120,
-            y: 20
-          };
-          setDesktopItems([giftFile]);
-          setIconPositions(prev => ({
-            ...prev,
-            'gift-file': { x: 120, y: 20 }
-          }));
-        }
+        const defaultPositions = getDefaultIconPositions();
+        const savedPositions = data.iconPositions && typeof data.iconPositions === 'object'
+          ? data.iconPositions
+          : {};
+        const mergedPositions = { ...defaultPositions, ...savedPositions };
+
+        const savedItems = Array.isArray(data.desktopItems) ? data.desktopItems : [];
+        const hasGift = savedItems.some(item => item.id === 'gift-file');
+        const resolvedItems = hasGift ? savedItems : [...savedItems, createGiftFileItem()];
+
+        lastSavedDesktopRef.current = JSON.stringify({
+          iconPositions: mergedPositions,
+          desktopItems: resolvedItems
+        });
+        hasLoadedDesktopRef.current = true;
+        setIconPositions(mergedPositions);
+        setDesktopItems(resolvedItems);
       })
       .catch(() => {
-        // Silently use defaults if backend not available
-        const initialPositions = {
-          portfolio: { x: 20, y: 20 },
-          rickmorty: { x: 20, y: 100 },
-          frontend: { x: 20, y: 180 },
-          tictactoe: { x: 20, y: 260 },
-          pong: { x: 20, y: 340 },
-          browser: { x: 20, y: 420 },
-          arc: { x: 120, y: 100 },
-          'agent-pipeline': { x: 120, y: 180 },
-          'video-pipeline': { x: 120, y: 260 },
-          recyclebin: { x: window.innerWidth - 100, y: window.innerHeight - 120 },
-          'gift-file': { x: 120, y: 20 }
-        };
+        // Silently use defaults if backend not available; do not mark loaded so we never overwrite saved DB state
+        const initialPositions = getDefaultIconPositions();
         setIconPositions(initialPositions);
-        // Add gift file to desktop items
-        const giftFile = {
-          id: 'gift-file',
-          name: 'gift',
-          type: 'file',
-          x: 120,
-          y: 20
-        };
-        setDesktopItems([giftFile]);
+        setDesktopItems([createGiftFileItem()]);
       });
     
     return () => {
@@ -393,13 +376,16 @@ const WindowsXPDesktop = () => {
     };
   }, []);
 
-  // Save to backend when positions change (with debounce and error handling)
+  // Save to backend when positions or items change after initial load (with debounce and error handling)
   useEffect(() => {
-    if (Object.keys(iconPositions).length === 0 && desktopItems.length === 0) return;
+    if (!hasLoadedDesktopRef.current) return;
+
+    const serialized = JSON.stringify({ iconPositions, desktopItems });
+    if (serialized === lastSavedDesktopRef.current) return;
     
     const timeoutId = setTimeout(() => {
       const controller = new AbortController();
-      const fetchTimeout = setTimeout(() => controller.abort(), 1000);
+      const fetchTimeout = setTimeout(() => controller.abort(), 8000);
       
       const apiUrl = import.meta.env.PROD 
         ? '/api/desktop'
@@ -408,12 +394,18 @@ const WindowsXPDesktop = () => {
       fetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ iconPositions, desktopItems }),
+        body: serialized,
         signal: controller.signal,
         mode: 'cors'
       })
-      .then(() => clearTimeout(fetchTimeout))
+      .then((res) => {
+        clearTimeout(fetchTimeout);
+        if (res.ok) {
+          lastSavedDesktopRef.current = serialized;
+        }
+      })
       .catch(() => {
+        clearTimeout(fetchTimeout);
         // Silently fail if backend not available
       });
     }, 500); // Debounce saves
@@ -946,42 +938,66 @@ const WindowsXPDesktop = () => {
     if (!deleteConfirm) return;
     
     const { itemId, allItems } = deleteConfirm;
-    const itemsToDelete = allItems || [itemId];
+    const rootIds = allItems || [itemId];
+
+    // Collect deleted items and any nested descendants of deleted folders
+    const deleteSet = new Set(rootIds);
+    let added = true;
+    while (added) {
+      added = false;
+      desktopItems.forEach(item => {
+        if (item.parentFolderId && deleteSet.has(item.parentFolderId) && !deleteSet.has(item.id)) {
+          deleteSet.add(item.id);
+          added = true;
+        }
+      });
+    }
+
+    const deletedFiles = desktopItems.filter(
+      item => deleteSet.has(item.id) && item.type === 'file' && item.id !== 'gift-file'
+    );
     
     // Remove from desktop items
-    const updatedItems = desktopItems.filter(i => !itemsToDelete.includes(i.id));
+    const updatedItems = desktopItems.filter(i => !deleteSet.has(i.id));
     setDesktopItems(updatedItems);
     
     // Remove from icon positions
     const updatedPositions = { ...iconPositions };
-    itemsToDelete.forEach(id => delete updatedPositions[id]);
+    deleteSet.forEach(id => delete updatedPositions[id]);
     setIconPositions(updatedPositions);
+
+    // Close any open windows for deleted items
+    setOpenWindows(prev => prev.filter(w => {
+      for (const id of deleteSet) {
+        if (w.id === `file_${id}` || w.id === `folder_${id}`) return false;
+      }
+      return true;
+    }));
     
     // Clear selection
     setSelectedIcons(new Set());
     setDeleteConfirm(null);
-    
-    // Save to backend after deletion
-    setTimeout(() => {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 1000);
-      
-      const apiUrl = import.meta.env.PROD 
-        ? '/api/desktop'
-        : 'http://localhost:3001/api/desktop';
-      
-      fetch(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ iconPositions: updatedPositions, desktopItems: updatedItems }),
-        signal: controller.signal,
-        mode: 'cors'
-      })
-      .then(() => clearTimeout(timeout))
-      .catch(() => {
-        // Silently fail if backend not available
+
+    // Delete underlying file documents in MongoDB
+    if (deletedFiles.length > 0) {
+      const authHeader = localStorage.getItem('authToken');
+      const headers = {};
+      if (authHeader) {
+        headers['token'] = authHeader;
+        headers['Authorization'] = `Bearer ${authHeader}`;
+      }
+      deletedFiles.forEach(file => {
+        const fileApiUrl = import.meta.env.PROD
+          ? `/api/files/${file.id}`
+          : `http://localhost:3001/api/files/${file.id}`;
+        fetch(fileApiUrl, {
+          method: 'DELETE',
+          headers
+        }).catch(() => {
+          // Silently ignore backend delete error
+        });
       });
-    }, 100);
+    }
   };
 
   const cancelDelete = () => {
@@ -1144,8 +1160,8 @@ const WindowsXPDesktop = () => {
             data-icon-id="portfolio"
             style={{
               position: 'absolute',
-              left: iconPositions.portfolio?.x || 20,
-              top: iconPositions.portfolio?.y || 20
+              left: iconPositions.portfolio?.x ?? 20,
+              top: iconPositions.portfolio?.y ?? 20
             }}
             onMouseDown={(e) => {
               if (!e.ctrlKey && !e.metaKey) {
@@ -1236,8 +1252,8 @@ const WindowsXPDesktop = () => {
               }}
               style={{
                 position: 'absolute',
-                left: iconPositions[item.id]?.x || item.x || 20,
-                top: iconPositions[item.id]?.y || item.y || 20
+                left: iconPositions[item.id]?.x ?? item.x ?? 20,
+                top: iconPositions[item.id]?.y ?? item.y ?? 20
               }}
               onDoubleClick={(e) => {
                 if (editingItem === item.id) return;

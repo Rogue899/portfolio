@@ -66,6 +66,10 @@ export default async function handler(req, res) {
       const decoded = verifyToken(req);
       const { fileId } = req.query;
 
+      if (!fileId) {
+        return res.status(400).json({ error: 'fileId is required' });
+      }
+
       let db;
       try {
         const { db: database } = await connectToDatabase();
@@ -117,7 +121,12 @@ export default async function handler(req, res) {
       });
     } catch (error) {
       console.error('Access logs error:', error);
-      if (error.message === 'No token provided' || error.name === 'JsonWebTokenError') {
+      if (
+        error.message === 'No token provided' ||
+        error.message === 'Invalid token type' ||
+        error.name === 'JsonWebTokenError' ||
+        error.name === 'TokenExpiredError'
+      ) {
         return res.status(401).json({ error: 'Unauthorized - Authentication required' });
       }
       return res.status(500).json({ 

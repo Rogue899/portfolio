@@ -20,7 +20,7 @@ export default async function handler(req, res) {
     }
 
     try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
 
     if (!email || !password) {
       return res.status(400).json({ error: 'Email and password are required' });
@@ -52,7 +52,7 @@ export default async function handler(req, res) {
     // Find user by email
     const user = await usersCollection.findOne({ email });
 
-    if (!user) {
+    if (!user || typeof user.password !== 'string') {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 

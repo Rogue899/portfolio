@@ -99,7 +99,14 @@ app.all('/api/files/:fileId', (req, res, next) => {
   }
   ensureLocalStorage();
   const { fileId } = req.params;
+  // The fileId becomes a file name: allow only plain ids, so no "../" can leave FILES_DIR.
+  if (typeof fileId !== 'string' || !/^[A-Za-z0-9_-]{1,100}$/.test(fileId)) {
+    return res.status(400).json({ error: 'Invalid fileId' });
+  }
   const filePath = path.join(FILES_DIR, `${fileId}.txt`);
+  if (!path.resolve(filePath).startsWith(path.resolve(FILES_DIR) + path.sep)) {
+    return res.status(400).json({ error: 'Invalid fileId' });
+  }
 
   if (req.method === 'GET') {
     try {
